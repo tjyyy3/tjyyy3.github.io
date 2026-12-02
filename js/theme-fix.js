@@ -121,12 +121,6 @@
 
     syncTheme();
 
-    if (!document.body) {
-        document.addEventListener('DOMContentLoaded', function handleReady() {
-            syncTheme();
-        }, { once: true });
-    }
-
     const observer = new MutationObserver(function (mutations) {
         if (isApplyingTheme) {
             return;
@@ -141,9 +135,14 @@
         syncTheme(mutations);
     });
 
-    observer.observe(html, {
-        subtree: true,
-        attributes: true,
-        attributeFilter: ['class']
-    });
+    const classChanges = { attributes: true, attributeFilter: ['class'] };
+    observer.observe(html, classChanges);
+    if (document.body) {
+        observer.observe(document.body, classChanges);
+    } else {
+        document.addEventListener('DOMContentLoaded', function () {
+            syncTheme();
+            observer.observe(document.body, classChanges);
+        }, { once: true });
+    }
 })();
